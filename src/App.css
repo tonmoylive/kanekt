@@ -1,0 +1,183 @@
+/* Kanekt 1.0.13 — light mode only, portrait window (440x780).
+   Scrollable content, no visible scrollbar; footer pinned at the bottom. */
+*{box-sizing:border-box}
+/* Text selection (v1.0.12): the app must not feel like a browser —
+   no text is selectable anywhere except inside editable fields
+   (the custom-port input). The read-only link field is copied with
+   the Copy button, so it stays unselectable too. */
+.app, .app *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app input, .app textarea, .app select{-webkit-user-select:text;user-select:text}
+.app input[readonly]{-webkit-user-select:none;user-select:none}
+body{margin:0;background:#fff;color:#1b1b1b;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px}
+.app{max-width:440px;margin:0 auto;padding:14px 20px 0;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+/* Middle container: the only scrollable area. Scrolling still works
+   (wheel, touchpad, touch, keyboard) but no scrollbar is shown. */
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:10px}
+.scroll::-webkit-scrollbar{width:0;height:0;display:none}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.brand{display:flex;gap:9px;align-items:center}
+.brand strong{font-size:17px}
+.logo-img{width:32px;height:32px;border-radius:8px;display:block}
+button{font:inherit;color:#1b1b1b;background:#fff;border:1px solid #d1d5db;border-radius:6px;padding:8px 14px;cursor:pointer}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600}
+.nav-btn{border:0;color:#1d4ed8;font-weight:600;padding:8px 4px;display:inline-flex;align-items:center;gap:6px}
+.nav-btn svg{display:block;flex:none}
+.nav-btn.icon-only{padding:8px}
+.link-btn{border:0;background:transparent;color:#1d4ed8;font-weight:600;padding:0;margin-left:auto;cursor:pointer}
+/* QR first, then link, then PIN */
+.connect{margin-bottom:4px}
+.qr-box{display:flex;justify-content:center;padding:4px 0 14px}
+.qr-box img{border:1px solid #e5e7eb;border-radius:8px;padding:8px;background:#fff}
+.qr-ph{width:150px;height:150px;display:grid;place-items:center;background:#fff;color:#111;border:1px solid #e5e7eb;border-radius:8px}
+.link-row{display:flex;gap:8px}
+.link-row input{flex:1;min-width:0;height:38px;border:1px solid #d1d5db;border-radius:6px;padding:0 10px;font-size:13px;color:#1b1b1b;background:#fff}
+.link-row button{height:38px}
+.pin-row{display:flex;align-items:center;gap:10px;margin:12px 0 16px}
+.pin-label{color:#6b7280;font-size:13px}
+.pin{letter-spacing:.12em;font-size:15px;font-weight:700}
+/* Send / Receive segmented tabs */
+.tabs{display:flex;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:8px;padding:3px;gap:3px;margin-bottom:16px}
+.tabs button{flex:1;height:36px;border:0;border-radius:6px;background:transparent;font-weight:600;color:#4b5563;display:flex;align-items:center;justify-content:center;gap:7px}
+.tabs button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs svg{width:15px;height:15px}
+/* Dropzone */
+.dropzone{border:1.5px dashed #c3cbd6;border-radius:8px;padding:18px 12px 16px;text-align:center;background:#fafafa;margin-bottom:6px}
+.dropzone.over{border-color:#1d4ed8;background:#eff6ff}
+.up-icon{width:26px;height:26px;color:#1d4ed8}
+.drop-title{font-weight:600;margin:8px 0 12px}
+h3{font-size:13px;margin:18px 0 8px}
+h3 span{color:#6b7280;font-weight:500}
+/* Card sections (v1.0.8): the four lower sections + pending approvals
+   are soft cards — #f8fafc, 1px border, 12px radius — matching the
+   approved mockup. Plain h3 headings are no longer used for them. */
+.card{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:12px}
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card-head .card-title{font-size:13px;font-weight:600}
+.chip-icon{width:28px;height:28px;flex:none;border-radius:8px;background:#dbeafe;color:#1d4ed8;display:flex;align-items:center;justify-content:center}
+.chip-icon svg{width:15px;height:15px}
+.chip-icon.green{background:#dcfce7;color:#16a34a}
+.chip-icon.amber{background:#fef3c7;color:#b45309}
+/* Pills: counts, status. Pushed right by margin-left:auto. */
+.pill{margin-left:auto;flex:none;font-size:11px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.pill.blue{background:#1d4ed8;color:#fff}
+.pill.soft-blue{background:#dbeafe;color:#1d4ed8}
+.pill.green{background:#dcfce7;color:#16a34a}
+.pill.grey{background:#e5e7eb;color:#4b5563}
+.pill.amber{background:#fef3c7;color:#b45309}
+/* Rows inside a card: hairline dividers, no individual boxes. */
+.crow{display:flex;gap:10px;align-items:center;padding:10px 2px}
+.crow + .crow{border-top:1px solid #e5e7eb}
+.crow .fname{font-weight:600}
+.crow .sub{display:block;font-size:12px;color:#6b7280;font-weight:400;margin-top:2px;white-space:normal;line-height:1.4}
+.crow .xbtn{border:0;background:transparent;color:#9ca3af;font-size:18px;line-height:1;padding:4px 6px;flex:none}
+.crow .xbtn:hover{color:#dc2626}
+/* File-type chip (v1.0.8): small tinted square with the extension. */
+.type-chip{width:36px;height:36px;flex:none;border-radius:8px;background:#f3f4f6;color:#4b5563;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.type-chip.pdf{background:#dbeafe;color:#1d4ed8}
+.type-chip.jpg{background:#dcfce7;color:#16a34a}
+.type-chip.mp4{background:#ede9fe;color:#7c3aed}
+.type-chip.zip{background:#fef3c7;color:#b45309}
+.type-chip.dir{background:#dbeafe;color:#1d4ed8}
+/* Device avatar (v1.0.8): soft circle with initials or a glyph. */
+.avatar{width:36px;height:36px;flex:none;border-radius:50%;background:#dbeafe;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.avatar.green{background:#dcfce7;color:#16a34a}
+.avatar svg{width:18px;height:18px}
+.avatar .dot{margin:0}
+/* Designed empty state inside a card (v1.0.8): dashed area, small
+   icon, muted centred text — replaces the bare "No … yet." lines. */
+.empty-box{border:1.5px dashed #d1d5db;border-radius:8px;padding:18px 12px;text-align:center;color:#6b7280;font-size:13px;margin-top:8px}
+.empty-box svg{width:22px;height:22px;color:#9ca3af;margin-bottom:6px}
+.empty-box p{margin:0}
+/* Transfer rows inside a card: flat, hairline dividers. */
+.card .titem{background:transparent;border:0;border-radius:0;padding:10px 2px;margin-bottom:0}
+.card .titem + .titem{border-top:1px solid #e5e7eb}
+.card .titem .trow .pill{margin-left:0}
+/* Pending-approval card accent (v1.0.8): amber left edge. */
+.card.pending{border-color:#fcd34d;box-shadow:inset 3px 0 0 #f59e0b}
+.linklike{border:0;background:transparent;color:#1d4ed8;font-weight:600;padding:8px 10px;white-space:nowrap}
+.row{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.size{color:#6b7280;font-size:12px;white-space:nowrap}
+.empty{color:#6b7280;margin:4px 0}
+.field{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.field input,.field select{font:inherit;color:#1b1b1b;background:#fff;border:1px solid #d1d5db;border-radius:6px;padding:8px 10px}
+/* Floating toast, bottom-right, auto-hides after 2s (see App.tsx) */
+.toast{position:fixed;right:14px;bottom:52px;background:#111827;color:#fff;font-size:13px;padding:10px 14px;border-radius:8px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,.28);z-index:10}
+.toast-check{width:18px;height:18px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+/* Live transfer rows (v1.0.5): progress bar + "% · speed" line. */
+.titem{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.trow{display:flex;gap:10px;align-items:center}
+.trow span:last-child:not(.pill){color:#6b7280;font-size:12px}
+.prog{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:#1d4ed8}
+/* Indeterminate bar (v1.0.6): used when a transfer's total size is
+   unknown, so an upload never shows without a bar again. */
+.prog.indet i{width:40%;animation:indet-slide 1.2s ease-in-out infinite}
+@keyframes indet-slide{0%{margin-left:-40%}100%{margin-left:100%}}
+.tmeta{color:#6b7280;font-size:12px}
+.prow{display:flex;gap:8px;margin-top:10px}
+/* Top row (v1.0.9, approved mockup): QR box on the left, Connected
+   devices panel on the right, same height, 12px gap. Send view only;
+   the Receive view keeps the centred QR box. The panel is narrow
+   (~222px), so its rows are tighter than a full-width card: smaller
+   avatar/name/pill, and the pill sits on the name line only while
+   the "IP · type" sub-line runs clear underneath. The device list
+   scrolls internally (hidden scrollbar) instead of outgrowing the
+   QR box. */
+.top-row{display:flex;gap:12px;align-items:stretch;padding:4px 0 14px}
+.top-row .qr-box{padding:0;flex:none}
+.conn-panel{flex:1;min-width:0;display:flex;flex-direction:column;margin-bottom:0}
+.conn-panel .card-title{font-size:12px;white-space:nowrap}
+.conn-panel .card-head{margin-bottom:2px}
+.conn-list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+.conn-list::-webkit-scrollbar{width:0;height:0;display:none}
+.conn-row{display:flex;gap:8px;align-items:center;padding:8px 2px}
+.conn-row + .conn-row{border-top:1px solid #e5e7eb}
+.conn-row .avatar{width:30px;height:30px;font-size:11px}
+.conn-row .avatar svg{width:15px;height:15px}
+.conn-main{flex:1;min-width:0}
+.conn-line{display:flex;align-items:center;gap:8px}
+.conn-line .fname{font-size:12px;font-weight:600}
+.conn-main .sub{display:block;font-size:11px;color:#6b7280;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill.sm{font-size:10px;padding:4px 7px}
+.conn-panel .empty-box{padding:12px 8px;margin-top:6px}
+.conn-panel .empty-box svg{width:18px;height:18px}
+/* Card-head action cluster (v1.0.10, Item 2): the folder icon button
+   in the Receive view's Active transfers header sits right of the
+   title, before the count pill. */
+.head-actions{margin-left:auto;display:flex;align-items:center;gap:4px}
+.head-actions .pill{margin-left:0}
+.icon-btn{border:0;background:transparent;color:#1d4ed8;padding:6px;border-radius:6px;display:flex;align-items:center;cursor:pointer}
+.icon-btn:hover{background:#dbeafe}
+.icon-btn svg{width:18px;height:18px}
+/* Sub-line under a card title / modal title (v1.0.10, Item 6). */
+.psub{color:#6b7280;font-size:12px;margin:2px 0 6px}
+/* Release notes in the update dialog: muted, scrollable, keeps line breaks. */
+.upnotes{color:#4b5563;font-size:12px;white-space:pre-line;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;margin:4px 0 6px;max-height:160px;overflow-y:auto}
+/* Settings rows inside cards (v1.0.10, Item 3). */
+.card .field{margin:10px 2px}
+.flabel{flex:1;min-width:0;font-weight:600}
+/* Approval popup modal (v1.0.10, Item 6): centred card on a dimmed
+   backdrop. Closing it (× or backdrop click) only dismisses it —
+   the files stay pending in the inline card. */
+.modal-overlay{position:fixed;inset:0;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:400px;max-height:80vh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.28)}
+.modal::-webkit-scrollbar{width:0;height:0;display:none}
+.modal-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.modal-head .card-title{font-size:13px;font-weight:600}
+.modal-head .xbtn{margin-left:auto;border:0;background:transparent;color:#9ca3af;font-size:18px;line-height:1;padding:4px 6px;flex:none;cursor:pointer}
+.modal-head .xbtn:hover{color:#dc2626}
+/* Port-busy error (v1.0.12): red banner in place of the QR/link when
+   the server could not bind its port — the app serves nowhere until
+   the user frees the port or picks a Custom one. */
+.error-box{border:1px solid #fecaca;background:#fef2f2;border-radius:12px;padding:14px;margin-bottom:12px}
+.error-box p{color:#991b1b;font-size:13px;line-height:1.5;margin:0 0 10px}
+/* Developer card (v1.0.12): bottom of the Settings page. */
+.dev-name{font-weight:700;font-size:15px;margin:6px 2px 0}
+.dev-role{color:#6b7280;font-size:13px;margin:2px 2px 0}
+.dev-mail{color:#1d4ed8;font-size:13px;display:block;margin:4px 2px 2px;text-decoration:none}
+/* Muted hint under a settings card (v1.0.12). */
+.hint{color:#6b7280;font-size:12px;margin:8px 2px 2px}
+/* Green dot for a connected device (v1.0.5). */
+.dot{width:9px;height:9px;border-radius:50%;background:#22c55e;flex:none}
+footer{flex:none;color:#6b7280;font-size:12px;text-align:center;padding:14px 0;border-top:1px solid #eee}

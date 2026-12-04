@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Default capabilities for Kanekt","local":true,"windows":["main"],"permissions":["core:default","core:window:allow-close","core:window:allow-minimize","core:window:allow-maximize","core:window:allow-set-size","dialog:default","dialog:allow-open","dialog:allow-save","updater:default","process:default"]}}

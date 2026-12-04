@@ -1,0 +1,38 @@
+[package]
+name = "kanekt"
+version = "1.0.13"
+description = "Portable WiFi local file transfer for Windows — send and receive files over your local network, no internet needed."
+authors = ["Md Anik Biswas"]
+license = "MIT"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+axum = { version = "0.7", features = ["multipart"] }
+chrono = "0.4"
+futures-core = "0.3"
+local-ip-address = "0.6"
+mdns-sd = "0.13"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-process = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io"] }
+uuid = { version = "1", features = ["v4"] }
+zip = "2"
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+lto = true
+opt-level = "s"
+panic = "abort"
