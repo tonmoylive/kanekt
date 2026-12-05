@@ -90,24 +90,41 @@ footer{background:#fff;color:#6b7280;font-size:12px;text-align:center;padding:16
 <button id="cancelReq" style="display:none">Cancel request</button>
 <button class="big" onclick="upload()">Upload</button>
 </div>
-<footer>Kanekt 1.0.13 - © MD ANIK BISWAS</footer>
+<footer>Kanekt 1.1.0 - © MD ANIK BISWAS</footer>
 </div>
 <div class="toast" id="toast"><span class="ck">✓</span><span id="toastTxt"></span></div>
 <script>
 const q=new URLSearchParams(location.search); let pin=q.get('pin')||'';
 let toastTimer=null; let pcName='';
+// v1.1: the shared file list auto-refreshes. `connected` is true
+// only after a successful file-list load; `listTimer` polls
+// /api/files every 2s while connected, and `lastSig` (id+name+size
+// per file) makes re-rendering a no-op when nothing changed.
+let connected=false; let lastSig=''; let listTimer=null;
+function showDevCard(){
+  // v1.1: the "Connected to" card must appear on EVERY successful
+  // connection. pcName arrives via /api/health asynchronously and
+  // may land AFTER /api/files, so use the 'This PC' fallback until
+  // the real name arrives — never depend on which request wins.
+  document.getElementById('devName').textContent=pcName||'This PC';
+  document.getElementById('devSub').textContent=location.hostname+' · Windows PC';
+  document.getElementById('devCard').style.display='';
+}
 function toast(t){const el=document.getElementById('toast');document.getElementById('toastTxt').textContent=t;el.style.display='flex';clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.style.display='none';},2000);}
-fetch('/api/health').then(r=>r.json()).then(h=>{if(h.device_name){pcName=h.device_name;}}).catch(()=>{});
+fetch('/api/health').then(r=>r.json()).then(h=>{if(h.device_name){pcName=h.device_name;if(connected){showDevCard();}}}).catch(()=>{});
 if(pin){document.getElementById('pin').value=pin;document.getElementById('pinShow').textContent=pin;load();}
 function savePin(){pin=document.getElementById('pin').value.trim();document.getElementById('pinShow').textContent=pin||'······';load();}
 function typeLabel(name){const e=(name.split('.').pop()||'').toLowerCase();if(!e)return 'FILE';if(e==='jpeg')return 'JPG';return e.toUpperCase();}
 function chipFor(name){const e=(name.split('.').pop()||'').toLowerCase();let cls='type-chip';if(e==='pdf')cls+=' pdf';else if(['jpg','jpeg','png','gif','webp','bmp'].includes(e))cls+=' jpg';else if(['mp4','mkv','mov','avi','webm'].includes(e))cls+=' mp4';else if(['zip','rar','7z','tar','gz'].includes(e))cls+=' zip';return '<span class="'+cls+'">'+esc(typeLabel(name))+'</span>';}
-async function load(){
-  const r=await fetch('/api/files?pin='+encodeURIComponent(pin));
-  if(!r.ok){document.getElementById('pinBox').style.display='';document.getElementById('pinMsg').textContent='Wrong PIN or server busy.';document.getElementById('pinMsg').className='err';return;}
-  document.getElementById('pinBox').style.display='none';document.getElementById('pinMsg').textContent='';
-  if(pcName){document.getElementById('devName').textContent=pcName;document.getElementById('devSub').textContent=location.hostname+' · Windows PC';document.getElementById('devCard').style.display='';}
-  const files=await r.json(); const el=document.getElementById('list');
+function sigOf(files){return files.map(f=>f.id+':'+f.name+':'+f.size).join('|');}
+function renderFiles(files){
+  // Re-render ONLY when the list actually changed — no flicker, no
+  // scroll reset, and the upload card (#sel, progress bar, waiting /
+  // cancel state) is never touched: only #list, #fileCount, #dlAll.
+  const sig=sigOf(files);
+  if(sig===lastSig)return;
+  lastSig=sig;
+  const el=document.getElementById('list');
   const fc=document.getElementById('fileCount');
   if(files.length){fc.textContent=files.length;fc.style.display='';}else{fc.style.display='none';}
   // Download all (v1.0.10): only when more than one file is shared.
@@ -118,6 +135,23 @@ async function load(){
   files.forEach(f=>{const d=document.createElement('div');d.className='file';
     d.innerHTML=chipFor(f.name)+'<span class="nm"><span class="nm-t">'+esc(f.name)+'</span><span class="sub">'+fmt(f.size)+' · '+typeLabel(f.name)+'</span></span>';
     const a=document.createElement('a');a.textContent='Download';a.className='dl';a.href='/download/'+f.id+'?pin='+encodeURIComponent(pin);d.appendChild(a);el.appendChild(d);});
+}
+async function refreshFiles(){
+  if(!connected)return;
+  let r; try{r=await fetch('/api/files?pin='+encodeURIComponent(pin));}catch(e){return;}
+  if(!r.ok){connected=false;if(listTimer){clearInterval(listTimer);listTimer=null;}
+    document.getElementById('pinBox').style.display='';document.getElementById('pinMsg').textContent='Wrong PIN or server busy.';document.getElementById('pinMsg').className='err';return;}
+  renderFiles(await r.json());
+}
+async function load(){
+  const r=await fetch('/api/files?pin='+encodeURIComponent(pin));
+  if(!r.ok){connected=false;if(listTimer){clearInterval(listTimer);listTimer=null;}
+    document.getElementById('pinBox').style.display='';document.getElementById('pinMsg').textContent='Wrong PIN or server busy.';document.getElementById('pinMsg').className='err';return;}
+  document.getElementById('pinBox').style.display='none';document.getElementById('pinMsg').textContent='';
+  showDevCard();
+  connected=true;
+  renderFiles(await r.json());
+  if(!listTimer){listTimer=setInterval(refreshFiles,2000);}
 }
 document.getElementById('up').addEventListener('change',e=>{
   const files=e.target.files; const sel=document.getElementById('sel');

@@ -1,6 +1,6 @@
 [package]
 name = "kanekt"
-version = "1.0.13"
+version = "1.1.0"
 description = "Portable WiFi local file transfer for Windows — send and receive files over your local network, no internet needed."
 authors = ["Md Anik Biswas"]
 license = "MIT"

@@ -2394,7 +2394,7 @@ dependencies = [
 
 [[package]]
 name = "kanekt"
-version = "1.0.13"
+version = "1.1.0"
 dependencies = [
  "axum",
  "chrono",

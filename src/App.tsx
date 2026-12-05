@@ -576,7 +576,7 @@ export default function App() {
         </section>
       )}
       </div>
-      <footer>Kanekt 1.0.13 - © MD ANIK BISWAS</footer>
+      <footer>Kanekt 1.1.0 - © MD ANIK BISWAS</footer>
       {update && (
         <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) dismissUpdate(); }}>
           <div className="modal" role="dialog" aria-label="Update available">

@@ -71,7 +71,7 @@ pub(crate) fn dedup_path(dir: &std::path::Path, name: &str) -> PathBuf {
 }
 
 async fn health() -> Json<serde_json::Value> {
-    Json(serde_json::json!({"status":"ok","name":"Kanekt","version":"1.0.13","device_name":device_name()}))
+    Json(serde_json::json!({"status":"ok","name":"Kanekt","version":"1.1.0","device_name":device_name()}))
 }
 
 /// Readable name for a device at `ip` with this User-Agent: a discovered
@@ -946,7 +946,7 @@ mod tests {
         assert_eq!(res.status(), StatusCode::OK);
         let body = res.into_body().collect().await.unwrap().to_bytes();
         let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
-        assert_eq!(v["version"], "1.0.13");
+        assert_eq!(v["version"], "1.1.0");
         assert!(
             v["device_name"].as_str().map(|s| !s.is_empty()).unwrap_or(false),
             "device_name missing/empty: {}",
@@ -1026,7 +1026,7 @@ mod tests {
         assert!(text.contains(r#"src="/icon.png""#), "no icon img in page");
         assert!(!text.contains(r#"<span class="logo">K</span>"#), "K logo span still present");
         assert!(text.contains(".drop{display:flex"), "drop box not flex");
-        assert!(text.contains("Kanekt 1.0.13 - © MD ANIK BISWAS"), "footer not updated");
+        assert!(text.contains("Kanekt 1.1.0 - © MD ANIK BISWAS"), "footer not updated");
         // v1.0.8: Inter @font-face present, and the header "Connected"
         // span is gone — the device card pill is the only indicator.
         assert!(text.contains("@font-face"), "Inter @font-face missing");
